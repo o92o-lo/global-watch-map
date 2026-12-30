@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全球即時態勢圖</title>
+  <meta name="description" content="即時觀看全球天氣、武裝衝突與重大事件的互動式平面地圖。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%230e1524%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2710%27 fill=%27none%27 stroke=%27%235ab8ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%23ff5148%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="map" aria-label="世界地圖"></div>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>全球即時態勢圖</h1>
+        <p>天氣 · 衝突 · 重大事件</p>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="目前概況">
+      <div class="stat" style="--c:var(--conflict)">
+        <span class="stat-label">衝突熱點</span>
+        <b id="st-conflict">—</b>
+        <small id="st-conflict-sub">近 24 小時</small>
+      </div>
+      <button type="button" class="stat stat-btn" style="--c:var(--conflict)" title="飛到報導最多的衝突地點">
+        <span class="stat-label">報導最多</span>
+        <b id="st-top" class="text">—</b>
+        <small id="st-top-sub"></small>
+      </button>
+      <div class="stat" style="--c:var(--hazard)">
+        <span class="stat-label">M5+ 地震</span>
+        <b id="st-quake">—</b>
+        <small id="st-quake-sub">近 24 小時</small>
+      </div>
+      <div class="stat" style="--c:var(--alert)">
+        <span class="stat-label">災害警報</span>
+        <b id="st-alert">—</b>
+        <small id="st-alert-sub">橙色與紅色</small>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="clock" aria-label="時間">
+        <div><b id="clock-utc">--:--:--</b><small>UTC</small></div>
+        <div><b id="clock-local">--:--</b><small id="clock-tz">本地</small></div>
+      </div>
+      <button type="button" id="status-btn" aria-expanded="false" aria-controls="status-pop" title="查看各資料來源的更新狀態">
+        <span class="led" data-state="wait"></span><span id="status-text">連線中</span>
+      </button>
+      <button type="button" id="toggle-layers" class="pill" aria-pressed="true">圖層</button>
+      <button type="button" id="toggle-feed" class="pill" aria-pressed="true">動態</button>
+    </div>
+  </header>
+
+  <div id="status-pop" hidden></div>
+
+  <aside id="layers" class="panel" aria-label="圖層">
+    <div class="panel-head"><h2>圖層</h2><span class="panel-note">點地圖任一處可查當地天氣</span></div>
+    <div id="regions" class="regions" role="group" aria-label="快速切換視角">
+      <button type="button" data-region="world">全球</button><button type="button" data-region="easia">東亞</button><button type="button" data-region="mideast">中東</button><button type="button" data-region="europe">歐洲</button><button type="button" data-region="africa">非洲</button><button type="button" data-region="namerica">北美</button><button type="button" data-region="samerica">南美</button>
+    </div>
+    <div class="place">
+      <input id="place-search" type="search" placeholder="前往地點，例如 台北、Kyiv" aria-label="搜尋地點並前往" autocomplete="off">
+      <ul id="place-results" hidden></ul>
+    </div>
+    <div id="layer-groups" class="panel-scroll"></div>
+  </aside>
+
+  <aside id="feed" class="panel" aria-label="即時動態">
+    <div class="panel-head"><h2>即時動態</h2><span id="feed-count" class="panel-note"></span></div>
+    <div id="feed-tabs" class="tabs" role="group" aria-label="類別（同時篩選地圖上的事件）"></div>
+    <input id="feed-search" type="search" placeholder="搜尋標題、地點或來源" aria-label="搜尋動態" autocomplete="off">
+    <div id="feed-list" class="panel-scroll" aria-live="off"></div>
+  </aside>
+
+  <div id="radar-bar" hidden>
+    <button type="button" id="radar-play" aria-pressed="false">播放</button>
+    <input type="range" id="radar-slider" min="0" max="12" step="1" value="12" aria-label="雷達影格時間">
+    <span id="radar-time">—</span>
+  </div>
+
+  <div id="legend" aria-label="圖例"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

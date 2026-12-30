@@ -1,0 +1,6 @@
+# fetched data and build output (recreated on every run)
+cache/
+dist/
+data/.cache/
+node_modules/
+*.log
