@@ -1,0 +1,43 @@
+# Fetches every data source and republishes the map to GitHub Pages.
+# Runs on a schedule, so nothing has to stay running on anyone's computer.
+name: Update map
+
+on:
+  schedule:
+    - cron: '3-59/10 * * * *' # every 10 minutes (GitHub may start it a few minutes late)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Fetch data and build the site
+        run: node tools/build-static.js
+        env:
+          # The previous run's memory (72 h of events, recent news) is read back from the live site.
+          GWM_PREV_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5
